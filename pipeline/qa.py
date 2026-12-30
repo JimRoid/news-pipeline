@@ -89,6 +89,20 @@ def is_hr(line: str) -> bool:
     return bool(re.fullmatch(r"\s*(-{3,}|\*{3,}|_{3,})\s*", line))
 
 
+# ---- 開頭編按檢查（keep in sync between blog and news-pipeline） ----
+def starts_with_editor_note(body: str, mock: bool = False) -> bool:
+    """忽略正文前的空白行；mock 文章可先放一行固定的 MOCK 模擬稿提示。"""
+    lines = body.splitlines()
+    i = 0
+    while i < len(lines) and not lines[i].strip():
+        i += 1
+    if mock and i < len(lines) and (lines[i].startswith("> MOCK 模擬稿") or lines[i].startswith("> **MOCK 模擬稿")):
+        i += 1
+        while i < len(lines) and (not lines[i].strip() or lines[i].strip() == ">"):
+            i += 1
+    return i < len(lines) and lines[i].startswith("> 編按")
+
+
 def content_before_sources(body: str) -> str:
     """只取「資料來源」段落之前的正文。"""
     m = re.search(r"(?m)^##\s*(資料來源|參考資料)\s*$", body)
@@ -306,8 +320,6 @@ def check_local(folder: Path) -> tuple[int, list[str]]:
     if err:
         return EXIT_YAML, [err]
 
-    # 僅保留最初原型文章的舊檢查規則；category 可省略，但新文章仍須通過完整檢查
-    legacy = fm.get("slug") == "2026-12-28-1-625-5eb182"
     reasons: list[str] = []
 
     required = [f for f in cfg["required_fields"] if f != "category"]
@@ -387,40 +399,31 @@ def check_local(folder: Path) -> tuple[int, list[str]]:
     h2 = [l[3:].strip() for l in main.splitlines() if l.startswith("## ")]
     hrs = sum(1 for l in main.splitlines() if is_hr(l))
 
-    if legacy:
-        if len(h2) < 2:
-            reasons.append("內文至少需要 2 個二級標題（## ）")
-        plain = re.sub(r"[#>*\-\[\]!]", "", body).replace(chr(96), "")
-        n = len(re.sub(r"\s+", "", plain))
-        if n < 300:
-            reasons.append(f"內文只有 {n} 字，少於 300 字")
-    else:
-        # ---- Siami 寫作規範 ----
-        if cfg.get("require_editor_note", True) and not re.search(r"(?m)^>\s*(\*\*)?編按：本文綜合整理自", body) \
-                and "編按：本文綜合整理自" not in body:
-            reasons.append("開頭缺少來源說明「編按：本文綜合整理自 …」")
-        if len(h2) < cfg.get("min_h2", 3):
-            reasons.append(f"內文只有 {len(h2)} 個二級標題（## ），少於 {cfg.get('min_h2', 3)} 個")
-        if hrs < cfg.get("min_hr", 2):
-            reasons.append(f"內文只有 {hrs} 條分隔線（---），少於 {cfg.get('min_hr', 2)} 條")
-        closing = cfg.get("closing_sections", ["為什麼這件事重要", "數據解讀與質疑", "觀點總結"])
-        positions = []
-        for c in closing:
-            if c in h2:
-                positions.append(h2.index(c))
-            else:
-                reasons.append(f"缺少結尾固定段落「## {c}」")
-        if len(positions) == len(closing):
-            if positions != sorted(positions):
-                reasons.append("結尾三段的順序應為：" + "、".join(closing))
-            elif positions[-1] != len(h2) - 1 or positions != list(range(positions[0], positions[0] + len(closing))):
-                reasons.append("結尾三段必須位於正文最後，且彼此相連")
-        fp = first_person_hits(main, cfg)
-        if fp:
-            reasons.append("未使用第三人稱客觀視角，出現第一人稱：" + "；".join(f"…{h}…" for h in fp[:3]))
-        cjk = len(CJK.findall(re.sub(r"\]\([^)]*\)", "]", main)))
-        if cjk < cfg.get("min_cjk_chars", 800):
-            reasons.append(f"正文只有 {cjk} 個中文字，少於 {cfg.get('min_cjk_chars', 800)} 字")
+    # ---- Siami 寫作規範 ----
+    if cfg.get("require_editor_note", True) and not starts_with_editor_note(body, mock is True):
+        reasons.append("正文開頭缺少編按：frontmatter 之後的第一個非空白行必須以「> 編按」開頭（mock 文章可在編按前保留一行 MOCK 模擬稿提示）")
+    if len(h2) < cfg.get("min_h2", 3):
+        reasons.append(f"內文只有 {len(h2)} 個二級標題（## ），少於 {cfg.get('min_h2', 3)} 個")
+    if hrs < cfg.get("min_hr", 2):
+        reasons.append(f"內文只有 {hrs} 條分隔線（---），少於 {cfg.get('min_hr', 2)} 條")
+    closing = cfg.get("closing_sections", ["為什麼這件事重要", "數據解讀與質疑", "觀點總結"])
+    positions = []
+    for c in closing:
+        if c in h2:
+            positions.append(h2.index(c))
+        else:
+            reasons.append(f"缺少結尾固定段落「## {c}」")
+    if len(positions) == len(closing):
+        if positions != sorted(positions):
+            reasons.append("結尾三段的順序應為：" + "、".join(closing))
+        elif positions[-1] != len(h2) - 1 or positions != list(range(positions[0], positions[0] + len(closing))):
+            reasons.append("結尾三段必須位於正文最後，且彼此相連")
+    fp = first_person_hits(main, cfg)
+    if fp:
+        reasons.append("未使用第三人稱客觀視角，出現第一人稱：" + "；".join(f"…{h}…" for h in fp[:3]))
+    cjk = len(CJK.findall(re.sub(r"\]\([^)]*\)", "]", main)))
+    if cjk < cfg.get("min_cjk_chars", 800):
+        reasons.append(f"正文只有 {cjk} 個中文字，少於 {cfg.get('min_cjk_chars', 800)} 字")
 
     plain = re.sub(r"[#>*\-\[\]!]", "", body).replace(chr(96), "")
     n = len(re.sub(r"\s+", "", plain))

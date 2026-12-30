@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""發布階段的 QA 與同步工具（純腳本，不含任何 LLM 呼叫）。
+"""發布階段的 QA 與同步工具（不使用 LLM 產生文字；逐句翻譯檢查會用本機 embedding 模型）。
 
 用法：
   qa.py check <staging/slug>        檢查 YAML frontmatter、寫作規範與排版
@@ -33,6 +33,7 @@ import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from common import ROOT, STAGING, PUBLISHED, blog_tools_dir, canonical_url, load_config, load_env, target_content_dirs  # noqa: E402
+from translation import translation_warnings  # noqa: E402
 
 CJK = re.compile(r"[\u3400-\u9fff]")
 FENCE = chr(96) * 3
@@ -268,10 +269,25 @@ def load_blog_qa():
 
 def check(folder: Path) -> tuple[int, list[str]]:
     """回傳 (退出碼, 原因清單)。優先使用目標部落格的 QA。"""
+    folder = Path(folder)
     shared = load_blog_qa()
-    if shared is not None:
-        return shared.check(Path(folder))
-    return check_local(folder)
+    code, reasons = shared.check(folder) if shared is not None else check_local(folder)
+    if code == EXIT_OK:
+        reasons = reasons + check_translation(folder)
+    return code, reasons
+
+
+def check_translation(folder: Path) -> list[str]:
+    """Warn when a draft follows its source sentence by sentence, even across languages."""
+    cfg = load_config().get("translation_check") or {}
+    src = folder / "source_text.txt"
+    if not cfg.get("enabled") or not src.is_file():
+        return []
+    fm, body, _ = split_md((folder / "index.md").read_text(encoding="utf-8"))
+    if (fm or {}).get("mock") is True:
+        return []
+    base_url = load_env().get("OLLAMA_BASE_URL") or "http://127.0.0.1:11434"
+    return translation_warnings(body, src.read_text(encoding="utf-8", errors="replace"), cfg, base_url)
 
 
 def plagiarism_check(body: str, source_text: str, cfg: dict) -> tuple[list[str], list[str]]:

@@ -146,6 +146,8 @@ def duplicate_of(cand: dict, known: list[dict], threshold: float, extra_urls: li
 class ArticleExtractor(HTMLParser):
     """簡單的正文擷取：優先取 <article> 內的段落，否則取全部 <p>。"""
     BLOCK_SKIP = {"script", "style", "noscript", "nav", "header", "footer", "aside", "form", "svg", "figure"}
+    CLOSES_P = {"p", "div", "section", "article", "aside", "header", "footer", "nav", "form", "figure", "table",
+                "ul", "ol", "dl", "blockquote", "pre", "hr", "h1", "h2", "h3", "h4", "h5", "h6"}
 
     def __init__(self):
         super().__init__(convert_charrefs=True)
@@ -159,7 +161,22 @@ class ArticleExtractor(HTMLParser):
         self.in_title = False
         self.meta_desc = ""
 
+    def flush_paragraph(self):
+        if self.in_p:
+            text = re.sub(r"\s+", " ", "".join(self.buf)).strip()
+            if len(text) >= 30:
+                self.paras_all.append(text)
+                if self.article_depth:
+                    self.paras_article.append(text)
+            self.in_p = False
+
+    def close(self):
+        super().close()
+        self.flush_paragraph()
+
     def handle_starttag(self, tag, attrs):
+        if tag in self.CLOSES_P:  # HTML allows <p> without a closing tag
+            self.flush_paragraph()
         if tag in self.BLOCK_SKIP:
             self.skip += 1
         if tag == "article":
@@ -177,15 +194,10 @@ class ArticleExtractor(HTMLParser):
     def handle_endtag(self, tag):
         if tag in self.BLOCK_SKIP and self.skip:
             self.skip -= 1
+        if tag == "p" or (tag in self.CLOSES_P and not self.skip):
+            self.flush_paragraph()
         if tag == "article" and self.article_depth:
             self.article_depth -= 1
-        if tag == "p" and self.in_p:
-            text = re.sub(r"\s+", " ", "".join(self.buf)).strip()
-            if len(text) >= 30:
-                self.paras_all.append(text)
-                if self.article_depth:
-                    self.paras_article.append(text)
-            self.in_p = False
         if tag == "title":
             self.in_title = False
 
@@ -246,6 +258,7 @@ def fetch_article(url: str, cfg: dict, max_chars: int) -> dict:
         page = raw.decode("utf-8", "replace")
         ex = ArticleExtractor()
         ex.feed(page)
+        ex.close()
         paras = ex.paras_article if len(ex.paras_article) >= 2 else ex.paras_all
         text = "\n".join(paras)
         info.update(ok=len(text) >= 200, title=strip_html(ex.title)[:200], description=strip_html(ex.meta_desc)[:400],
@@ -598,7 +611,11 @@ def mock_article(cand: dict, original: dict, related: list[dict], topic: str) ->
     layer_txt = "、".join(layers.get(l, l) for l in cand["layers"])
     kws = "、".join(cand.get("keywords", [])[:5]) or topic
     title = cand["title"]
-    filler_a = (f"本篇關注的主題是「{title}」。這則消息由{srcs}發布或報導，並在本次抓取中從{layer_txt}來源被收錄為候選新聞。"
+    # Long or nested quotes would fail the quote rules in QA
+    topic_title = re.sub(r"[「」『』“”\"]", "", title)
+    if len(topic_title) > 50:
+        topic_title = topic_title[:49].rstrip() + "…"
+    filler_a = (f"本篇關注的主題是「{topic_title}」。這則消息由{srcs}發布或報導，並在本次抓取中從{layer_txt}來源被收錄為候選新聞。"
                 "由於目前使用 mock 模式，這裡不會整理原文細節，也不會對事件內容做出事實判斷，讀者可點選文中與文末的來源連結閱讀原始報導。")
     filler_b = ("流程測試用的文字會重複說明系統的處理方式：抓取階段先彙整三層來源，經過去重、領域判定與加權評分後產生候選清單；"
                 "撰寫階段再從候選清單挑選題目、比對既有文章的原始網址以避免重複，最後交由純腳本進行排版檢查與發布。")

@@ -29,7 +29,9 @@ def _get_json(url: str, timeout: int = 3):
 def ollama_models(base: str) -> list[str] | None:
     try:
         data = _get_json(base.rstrip("/") + "/api/tags", timeout=3)
-        return [m["name"] for m in data.get("models", [])]
+        # Embedding models cannot write text, so never pick one as the default
+        return [m["name"] for m in data.get("models", [])
+                if (m.get("details") or {}).get("family") not in ("bert", "nomic-bert")]
     except Exception:
         return None
 

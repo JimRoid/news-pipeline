@@ -578,6 +578,14 @@
       "mock"
     ]
   },
+  "translation_check": {
+    "enabled": true,
+    "model": "bge-m3",
+    "min_similarity": 0.75,
+    "min_run": 3,
+    "max_gap": 3,
+    "timeout_seconds": 120
+  },
   "publish": {
     "stale_draft_window_hours": 48,
     "backup_dir": "var/staging-backup"

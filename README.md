@@ -9,7 +9,7 @@
 | ③ 無代理純腳本發布 | YAML 與排版 QA → 複製到網站 → git push → 同步資料庫 | `./pipeline.sh publish` | 接在 ② 之後 |
 | ④ 自動建置與上線 | git push 或 Deploy Hook 觸發 Cloudflare Pages 建置 | 包含在 `publish` 內 | 發布後 |
 
-發布階段（`scripts/publish.sh` + `pipeline/qa.py`）只有 Bash 和 Python，**不會呼叫任何 LLM**。
+發布階段（`scripts/publish.sh` + `pipeline/qa.py`）只有 Bash 和 Python，**不會用 LLM 產生任何文字**。唯一用到的模型是逐句翻譯檢查的 `bge-m3`，它在本機執行，只比較句子意思。
 
 目前所有東西都在本機執行：網站是專案內的 Astro 靜態網站，git push 推到本地 bare repo，Supabase 以本地 SQLite 代替，Deploy Hook 以本地 Astro build 代替。遠端 push、Supabase、Deploy Hook 預設都關閉。
 
@@ -117,6 +117,10 @@ nvm use                 # 切到 Node 26
 - 不照抄：忽略標點與格式後，和原文連續 30 個中文字或 10 個英文單字相同就退回；中文連續 20～29 字相同只顯示警告
 - 引述：單段超過 60 字，或引述總量超過正文 10%，就退回。各種引號與 `>` 引用區塊都算；少於 10 字的視為用語，不算引述
 
+- 逐句翻譯：連續 3 句以上的意思與順序都和原文相同時，顯示警告但不退回，請人工確認。需要本機 Ollama 與 `ollama pull bge-m3`（約 1.2 GB）；無法使用時會警告「未檢查」，不影響發布。設定在 `config/pipeline.json` 的 `translation_check`，`enabled` 設為 `false` 可關閉
+
+修改規則後請執行 `.venv/bin/python -m unittest discover -s pipeline`。
+
 通過的文章會複製到網站、commit，並 push 到 `var/remote.git`，然後同步資料庫。不通過的移到 `rejected/<slug>/`，原因寫在 `reasons.txt`。
 
 ### ④ 建置
@@ -143,7 +147,7 @@ cron 的環境很精簡，nvm 可能不會載入；腳本會在 Node 版本不�
 
 - 雲端 API：在 `.env` 填 `OPENAI_BASE_URL`、`OPENAI_API_KEY`、`OPENAI_MODEL`，並設 `LLM_PROVIDER=openai`。
 - 本機 Ollama：確認 `ollama serve` 有在跑、已下載模型，並加上 `--llm ollama`（或將 `LLM_PROVIDER` 設為 `ollama`）。預設關閉思考模式（`OLLAMA_THINK=false`）。
-- 請自行確認模型輸出的事實正確性；QA 只能檢查格式、長度與是否照抄，無法查證內容，也抓不到把英文原文逐句翻譯的情況。
+- 請自行確認模型輸出的事實正確性；QA 只能檢查格式、長度與是否照抄，無法查證內容，逐句翻譯檢查也只是提醒，仍需人工確認。
 
 ### GitHub
 

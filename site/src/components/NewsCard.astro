@@ -1,0 +1,63 @@
+---
+import { sourceName, sourceUrl, hostOf, postUrl, fmtDate, type Post } from '../lib/posts';
+interface Props { post: Post }
+const { post } = Astro.props;
+const src = sourceName(post);
+const surl = sourceUrl(post);
+const host = hostOf(surl);
+const heat = post.data.heat ?? {};
+const score = post.data.score;
+const heatValue = (score ?? 0) * 1000 + (heat.points ?? 0) + (heat.mentions ?? 0);
+const initial = (src || host || '?').trim().charAt(0).toUpperCase();
+---
+<article class="card" data-date={post.data.pubDate.valueOf()} data-heat={heatValue.toFixed(2)}>
+  <div class="body">
+    <div class="source-row">
+      <div class="source-left">
+        <span class="avatar" aria-hidden="true">{initial}</span>
+        {surl ? (
+          <a class="source" href={surl} target="_blank" rel="noopener noreferrer">{src}</a>
+        ) : (
+          <span class="source">{src}</span>
+        )}
+        {host && <span class="host">{host}</span>}
+        <time datetime={post.data.pubDate.toISOString()}>{fmtDate(post.data.pubDate)}</time>
+        {post.data.mock && <span class="mock-badge">MOCK</span>}
+      </div>
+    </div>
+    <h2><a href={postUrl(post)}>{post.data.title}</a></h2>
+    <p class="desc">{post.data.description}</p>
+    <div class="meta-row">
+      {score !== undefined && <span title="候選綜合分數">🔥 熱度 {(score * 100).toFixed(1)}</span>}
+      {(heat.points ?? 0) > 0 && <span>▲ HN {heat.points}</span>}
+      {(heat.mentions ?? 0) > 1 && <span>{heat.mentions} 個來源提及</span>}
+      <span>{post.data.sources.length} 則來源連結</span>
+    </div>
+  </div>
+  {post.data.cover && (
+    <a class="thumb" href={postUrl(post)} tabindex="-1" aria-hidden="true">
+      <img src={post.data.cover} alt="" loading="lazy" />
+    </a>
+  )}
+</article>
+<style>
+  .card { display: flex; gap: 14px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; transition: border-color 0.15s, background 0.15s; }
+  .card:hover { border-color: var(--line-strong); background: var(--card-hover); }
+  .body { flex: 1; min-width: 0; }
+  .source-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 0.78rem; color: var(--muted); }
+  .source-left { display: flex; align-items: center; gap: 7px; min-width: 0; flex-wrap: wrap; }
+  .avatar { width: 18px; height: 18px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
+    font-size: 0.66rem; font-weight: 700; color: #1a1210; background: linear-gradient(135deg, #ff7357, #ff8c42); }
+  .source { color: var(--muted); text-decoration: none; font-weight: 600; }
+  .source:hover { color: var(--accent); }
+  .host { color: var(--muted); opacity: 0.7; }
+  .tag { flex: none; text-decoration: none; font-size: 0.74rem; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--line-strong); color: var(--muted); white-space: nowrap; }
+  h2 { margin: 6px 0 2px; font-size: 1.06rem; line-height: 1.5; font-weight: 700; }
+  h2 a { color: var(--fg); text-decoration: none; }
+  h2 a:hover { color: var(--accent); }
+  .desc { margin: 0; color: var(--muted); font-size: 0.86rem; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .meta-row { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 6px; color: var(--muted); font-size: 0.76rem; }
+  .thumb { flex: none; width: 132px; align-self: center; }
+  .thumb img { width: 100%; aspect-ratio: 1200 / 630; object-fit: cover; border-radius: 8px; display: block; }
+  @media (max-width: 600px) { .thumb { display: none; } .host { display: none; } }
+</style>

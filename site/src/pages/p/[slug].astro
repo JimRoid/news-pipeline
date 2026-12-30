@@ -1,0 +1,81 @@
+---
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { allPosts, sourceName, fmtDateTime, type Post } from '../../lib/posts';
+
+export async function getStaticPaths() {
+  const posts = await allPosts();
+  return posts.map((post) => ({ params: { slug: post.data.slug }, props: { post } }));
+}
+interface Props { post: Post }
+const { post } = Astro.props;
+const { Content } = await render(post);
+const heat = post.data.heat ?? {};
+const kindLabel: Record<string, string> = { original: '原始報導', related: '相關報導', discussion: '社群討論' };
+---
+<Base title={post.data.title + '｜News'} description={post.data.description} active="news">
+  <article class="post">
+    <p class="back"><a href="/news/">← News</a></p>
+    <header class="post-head">
+      <div class="post-meta">
+        <span>{sourceName(post)}</span>
+        <time datetime={post.data.pubDate.toISOString()}>{fmtDateTime(post.data.pubDate)}</time>
+        {post.data.score !== undefined && <span>🔥 熱度 {(post.data.score * 100).toFixed(1)}</span>}
+        {(heat.points ?? 0) > 0 && <span>▲ HN {heat.points}</span>}
+        {post.data.mock && <span class="mock-badge">MOCK 模擬稿</span>}
+      </div>
+      <h1>{post.data.title}</h1>
+      <p class="desc">{post.data.description}</p>
+    </header>
+    {post.data.mock && <p class="mock-banner">這是 MOCK 模擬稿，由離線 mock 模式產生，不是語言模型撰寫的內容。</p>}
+    {post.data.cover && (
+      <figure class="cover">
+        <img src={post.data.cover} alt={post.data.coverAlt ?? post.data.title} />
+        {post.data.coverCredit && <figcaption>{post.data.coverCredit}</figcaption>}
+      </figure>
+    )}
+    <div class="content"><Content /></div>
+    {post.data.sources.length > 0 && (
+      <aside class="sources">
+        <h2>來源連結</h2>
+        <ul>
+          {post.data.sources.map((s) => (
+            <li><span class="kind">{kindLabel[s.kind ?? ''] ?? '來源'}</span> <a href={s.url} target="_blank" rel="noopener noreferrer">{s.name}</a></li>
+          ))}
+        </ul>
+      </aside>
+    )}
+    {post.data.tags.length > 0 && <p class="tags">{post.data.tags.map((t) => <span>#{t}</span>)}</p>}
+    <p class="gen">產生方式：<code>{post.data.generatedBy}</code></p>
+  </article>
+</Base>
+<style>
+  .back { margin: 0 0 8px; font-size: 0.88rem; }
+  .back a { color: var(--muted); text-decoration: none; }
+  .back a:hover { color: var(--accent); }
+  .post-meta { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; color: var(--muted); font-size: 0.84rem; }
+  .tag { text-decoration: none; font-size: 0.76rem; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--line-strong); }
+  h1 { font-size: 1.75rem; line-height: 1.45; margin: 10px 0 6px; letter-spacing: 0.01em; }
+  .desc { color: var(--muted); margin-top: 0; }
+  .cover { margin: 18px 0 24px; }
+  .cover img { width: 100%; border-radius: 12px; display: block; border: 1px solid var(--line); }
+  figcaption { color: var(--muted); font-size: 0.78rem; text-align: center; margin-top: 6px; }
+  .content { font-size: 1.04rem; line-height: 1.95; }
+  .content :global(h2) { margin: 1.6em 0 0.6em; font-size: 1.28rem; line-height: 1.5; padding-left: 12px; border-left: 4px solid var(--accent); }
+  .content :global(h3) { margin-top: 1.4em; font-size: 1.1rem; }
+  .content :global(hr) { border: 0; height: 1px; margin: 2.2em auto; width: 60%;
+    background: linear-gradient(90deg, transparent, var(--accent), var(--accent-2), transparent); }
+  .content :global(blockquote) { margin: 1.2em 0; padding: 10px 16px; border-left: 4px solid var(--accent-2); background: var(--quote-bg); color: var(--fg); border-radius: 0 8px 8px 0; }
+  .content :global(blockquote p) { margin: 0.3em 0; }
+  .content :global(a) { text-decoration-thickness: 1px; text-underline-offset: 3px; }
+  .content :global(pre) { overflow-x: auto; padding: 12px; border-radius: 8px; border: 1px solid var(--line); }
+  .content :global(code) { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.9em; }
+  .sources { margin-top: 28px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); }
+  .sources h2 { margin: 0 0 6px; font-size: 1rem; }
+  .sources ul { margin: 0; padding-left: 18px; }
+  .sources .kind { color: var(--muted); font-size: 0.8rem; margin-right: 4px; }
+  .tags { margin-top: 18px; }
+  .tags span { margin-right: 8px; color: var(--muted); font-size: 0.88rem; }
+  .gen { color: var(--muted); font-size: 0.8rem; }
+  @media (max-width: 600px) { h1 { font-size: 1.4rem; } }
+</style>

@@ -1,0 +1,19 @@
+---
+import Base from '../../layouts/Base.astro';
+---
+<Base title="關於｜News" description="關於News" active="about">
+  <article class="about">
+    <h1>關於News</h1>
+    <p>「News」（Tech Digest）是一個個人閱讀用的新聞整理站，用來追蹤 AI 與科技領域的新知。所有 AI 與科技新聞都收錄在 <a href="/news/">News</a>。</p>
+    <h2>內容怎麼產生</h2>
+    <p>文章由本地的 news-pipeline 產生：先從英文社群熱度、英文科技媒體與官方部落格 RSS 收集候選，再由語言模型以第三人稱整理成繁體中文文章，最後經過程式檢查格式與是否照抄原文後發布。</p>
+    <p>每篇文章開頭會列出整理所依據的來源，文末附上原始連結。文章是摘要與分析，細節請以原始來源為準。封面是本站依標題產生的圖，不轉載媒體圖片。</p>
+    <h2>訂閱</h2>
+    <p>可以透過 <a href="/rss.xml">RSS</a> 訂閱更新。</p>
+  </article>
+</Base>
+<style>
+  .about h1 { font-size: 1.6rem; }
+  .about h2 { font-size: 1.15rem; margin-top: 1.8em; border-left: 4px solid var(--accent); padding-left: 10px; }
+  .about { line-height: 1.9; }
+</style>

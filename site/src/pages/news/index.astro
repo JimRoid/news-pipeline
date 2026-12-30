@@ -1,0 +1,9 @@
+---
+import Base from '../../layouts/Base.astro';
+import Feed from '../../components/Feed.astro';
+import { allPosts } from '../../lib/posts';
+const posts = await allPosts();
+---
+<Base title="News" description="每日英文科技與 AI 新聞整理" active="news">
+  <Feed posts={posts} heading="News" sub="每日英文科技與 AI 新聞整理" />
+</Base>

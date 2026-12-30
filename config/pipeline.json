@@ -1,0 +1,592 @@
+{
+  "site": {
+    "name": "News",
+    "name_en": "Tech Digest",
+    "tagline": "每日英文科技與 AI 新聞整理"
+  },
+  "categories": {
+    "news": {
+      "label": "News",
+      "path": "/news/"
+    }
+  },
+  "topic": {
+    "name": "科技與 AI",
+    "language": "zh-TW",
+    "search_queries": [],
+    "keywords": {
+      "strong": [
+        "AI",
+        "人工智慧",
+        "生成式",
+        "LLM",
+        "大語言模型",
+        "語言模型",
+        "機器學習",
+        "深度學習",
+        "OpenAI",
+        "ChatGPT",
+        "Anthropic",
+        "Claude",
+        "Gemini",
+        "DeepMind",
+        "Llama",
+        "Mistral",
+        "DeepSeek",
+        "Qwen",
+        "Grok",
+        "Copilot",
+        "GPT",
+        "輝達",
+        "NVIDIA",
+        "代理",
+        "agent",
+        "agents",
+        "聊天機器人",
+        "chatbot",
+        "神經網路",
+        "neural",
+        "transformer",
+        "推論",
+        "inference",
+        "算力"
+      ],
+      "weak": [
+        "科技",
+        "技術",
+        "technology",
+        "tech",
+        "晶片",
+        "chip",
+        "chips",
+        "半導體",
+        "semiconductor",
+        "台積電",
+        "TSMC",
+        "處理器",
+        "processor",
+        "CPU",
+        "GPU",
+        "軟體",
+        "software",
+        "開源",
+        "open source",
+        "open-source",
+        "雲端",
+        "cloud",
+        "資安",
+        "security",
+        "駭客",
+        "資料中心",
+        "data center",
+        "datacenter",
+        "機器人",
+        "robot",
+        "robotics",
+        "量子",
+        "quantum",
+        "Apple",
+        "蘋果",
+        "Google",
+        "Microsoft",
+        "微軟",
+        "Meta",
+        "Amazon",
+        "程式",
+        "開發者",
+        "developer",
+        "developers",
+        "programming",
+        "Linux",
+        "資料庫",
+        "database",
+        "API",
+        "startup",
+        "新創",
+        "手機",
+        "smartphone",
+        "iPhone",
+        "Android",
+        "網路",
+        "internet",
+        "瀏覽器",
+        "browser",
+        "演算法",
+        "algorithm",
+        "伺服器",
+        "server",
+        "電腦",
+        "computer",
+        "筆電",
+        "laptop"
+      ]
+    }
+  },
+  "sources": {
+    "social": [
+      {
+        "id": "hn-official-rss",
+        "name": "Hacker News RSS",
+        "type": "rss",
+        "url": "https://news.ycombinator.com/rss",
+        "reputation": "social"
+      },
+      {
+        "id": "hn-front-page",
+        "name": "Hacker News 首頁",
+        "type": "hn_algolia",
+        "url": "https://hn.algolia.com/api/v1/search?tags=front_page&hitsPerPage=60",
+        "reputation": "social"
+      },
+      {
+        "id": "hn-ai-popular",
+        "name": "Hacker News AI 熱門（近 3 天）",
+        "type": "hn_algolia",
+        "url": "https://hn.algolia.com/api/v1/search?query=AI&tags=story&hitsPerPage=40&numericFilters=created_at_i>{since}",
+        "recent_days": 3,
+        "reputation": "social"
+      },
+      {
+        "id": "hn-tech-popular",
+        "name": "Hacker News 科技熱門（近 3 天，150 分以上）",
+        "type": "hn_algolia",
+        "url": "https://hn.algolia.com/api/v1/search?tags=story&hitsPerPage=40&numericFilters=points>150,created_at_i>{since}",
+        "recent_days": 3,
+        "reputation": "social"
+      },
+      {
+        "id": "lobsters",
+        "name": "Lobsters",
+        "type": "rss",
+        "url": "https://lobste.rs/rss",
+        "reputation": "social"
+      }
+    ],
+    "media": [
+      {
+        "id": "ars-technica",
+        "name": "Ars Technica",
+        "type": "rss",
+        "url": "https://feeds.arstechnica.com/arstechnica/index",
+        "reputation": "primary"
+      },
+      {
+        "id": "techcrunch-ai",
+        "name": "TechCrunch AI",
+        "type": "rss",
+        "url": "https://techcrunch.com/category/artificial-intelligence/feed/",
+        "reputation": "primary"
+      },
+      {
+        "id": "the-verge",
+        "name": "The Verge",
+        "type": "rss",
+        "url": "https://www.theverge.com/rss/index.xml",
+        "reputation": "primary"
+      },
+      {
+        "id": "wired",
+        "name": "WIRED",
+        "type": "rss",
+        "url": "https://www.wired.com/feed/rss",
+        "reputation": "primary"
+      },
+      {
+        "id": "the-register",
+        "name": "The Register",
+        "type": "rss",
+        "url": "https://www.theregister.com/headlines.atom",
+        "reputation": "primary"
+      },
+      {
+        "id": "next-platform",
+        "name": "The Next Platform",
+        "type": "rss",
+        "url": "https://www.nextplatform.com/feed/",
+        "reputation": "primary"
+      },
+      {
+        "id": "axios",
+        "name": "Axios",
+        "type": "rss",
+        "url": "https://api.axios.com/feed/",
+        "reputation": "primary"
+      },
+      {
+        "id": "404-media",
+        "name": "404 Media",
+        "type": "rss",
+        "url": "https://www.404media.co/rss/",
+        "reputation": "primary"
+      },
+      {
+        "id": "reuters-via-gnews",
+        "name": "Reuters（經 Google 新聞索引）",
+        "type": "rss",
+        "url": "https://news.google.com/rss/search?q=site:reuters.com%20technology&hl=en-US&gl=US&ceid=US:en",
+        "reputation": "primary",
+        "note": "Reuters 官方 RSS 已停止，改用 Google 新聞的 site:reuters.com 索引"
+      },
+      {
+        "id": "cnbc-tech",
+        "name": "CNBC Technology",
+        "type": "rss",
+        "url": "https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=19854910",
+        "reputation": "primary"
+      },
+      {
+        "id": "guardian-ai",
+        "name": "The Guardian AI",
+        "type": "rss",
+        "url": "https://www.theguardian.com/technology/artificialintelligenceai/rss",
+        "reputation": "primary"
+      },
+      {
+        "id": "bbc-tech",
+        "name": "BBC Technology",
+        "type": "rss",
+        "url": "https://feeds.bbci.co.uk/news/technology/rss.xml",
+        "reputation": "primary"
+      },
+      {
+        "id": "nyt-tech",
+        "name": "The New York Times Technology",
+        "type": "rss",
+        "url": "https://rss.nytimes.com/services/xml/rss/nyt/Technology.xml",
+        "reputation": "primary"
+      },
+      {
+        "id": "mit-tech-review",
+        "name": "MIT Technology Review",
+        "type": "rss",
+        "url": "https://www.technologyreview.com/feed/",
+        "reputation": "primary"
+      },
+      {
+        "id": "the-decoder",
+        "name": "The Decoder",
+        "type": "rss",
+        "url": "https://the-decoder.com/feed/",
+        "reputation": "media"
+      },
+      {
+        "id": "the-hacker-news",
+        "name": "The Hacker News",
+        "type": "rss",
+        "url": "https://feeds.feedburner.com/TheHackersNews",
+        "reputation": "media"
+      },
+      {
+        "id": "bleepingcomputer",
+        "name": "BleepingComputer",
+        "type": "rss",
+        "url": "https://www.bleepingcomputer.com/feed/",
+        "reputation": "media"
+      },
+      {
+        "id": "securityweek",
+        "name": "SecurityWeek",
+        "type": "rss",
+        "url": "https://www.securityweek.com/feed/",
+        "reputation": "media"
+      },
+      {
+        "id": "ieee-spectrum",
+        "name": "IEEE Spectrum",
+        "type": "rss",
+        "url": "https://spectrum.ieee.org/feeds/feed.rss",
+        "reputation": "primary"
+      },
+      {
+        "id": "simon-willison",
+        "name": "Simon Willison's Weblog",
+        "type": "rss",
+        "url": "https://simonwillison.net/atom/everything/",
+        "reputation": "blog"
+      },
+      {
+        "id": "latent-space",
+        "name": "Latent Space",
+        "type": "rss",
+        "url": "https://www.latent.space/feed",
+        "reputation": "blog"
+      },
+      {
+        "id": "openai-news",
+        "name": "OpenAI News",
+        "type": "rss",
+        "url": "https://openai.com/news/rss.xml",
+        "reputation": "official"
+      },
+      {
+        "id": "google-blog",
+        "name": "Google Blog",
+        "type": "rss",
+        "url": "https://blog.google/rss/",
+        "reputation": "official"
+      },
+      {
+        "id": "google-deepmind",
+        "name": "Google DeepMind Blog",
+        "type": "rss",
+        "url": "https://deepmind.google/blog/rss.xml",
+        "reputation": "official"
+      },
+      {
+        "id": "google-research",
+        "name": "Google Research Blog",
+        "type": "rss",
+        "url": "https://research.google/blog/rss/",
+        "reputation": "official"
+      },
+      {
+        "id": "nvidia-blog",
+        "name": "NVIDIA Blog",
+        "type": "rss",
+        "url": "https://blogs.nvidia.com/feed/",
+        "reputation": "official"
+      },
+      {
+        "id": "cloudflare-blog",
+        "name": "Cloudflare Blog",
+        "type": "rss",
+        "url": "https://blog.cloudflare.com/rss/",
+        "reputation": "official"
+      },
+      {
+        "id": "huggingface-blog",
+        "name": "Hugging Face Blog",
+        "type": "rss",
+        "url": "https://huggingface.co/blog/feed.xml",
+        "reputation": "official"
+      },
+      {
+        "id": "github-blog",
+        "name": "GitHub Blog",
+        "type": "rss",
+        "url": "https://github.blog/feed/",
+        "reputation": "official"
+      },
+      {
+        "id": "microsoft-research",
+        "name": "Microsoft Research Blog",
+        "type": "rss",
+        "url": "https://www.microsoft.com/en-us/research/feed/",
+        "reputation": "official"
+      },
+      {
+        "id": "meta-newsroom",
+        "name": "Meta Newsroom",
+        "type": "rss",
+        "url": "https://about.fb.com/news/feed/",
+        "reputation": "official"
+      },
+      {
+        "id": "apple-ml",
+        "name": "Apple Machine Learning Research",
+        "type": "rss",
+        "url": "https://machinelearning.apple.com/rss.xml",
+        "reputation": "official"
+      },
+      {
+        "id": "aws-ml",
+        "name": "AWS Machine Learning Blog",
+        "type": "rss",
+        "url": "https://aws.amazon.com/blogs/machine-learning/feed/",
+        "reputation": "official"
+      }
+    ],
+    "search": []
+  },
+  "reputation": {
+    "_comment": "來源信譽：一手媒體與官方部落格優先；內容農場與二手翻譯站列入黑名單，抓取時直接剔除。權重會乘進候選分數。",
+    "weights": {
+      "official": 1,
+      "primary": 1,
+      "blog": 0.9,
+      "media": 0.85,
+      "social": 0.8,
+      "aggregator": 0.75,
+      "unknown": 0.7,
+      "blacklisted": 0
+    },
+    "primary_domains": [
+      "arstechnica.com",
+      "reuters.com",
+      "techcrunch.com",
+      "cnbc.com",
+      "theguardian.com",
+      "bbc.com",
+      "wired.com",
+      "nytimes.com",
+      "theverge.com",
+      "theregister.com",
+      "bloomberg.com",
+      "wsj.com",
+      "ft.com",
+      "apnews.com",
+      "axios.com",
+      "404media.co",
+      "nextplatform.com",
+      "technologyreview.com",
+      "fortune.com",
+      "washingtonpost.com",
+      "cnn.com",
+      "economist.com",
+      "ithome.com",
+      "ithome.com.tw",
+      "technews.tw",
+      "spectrum.ieee.org",
+      "nature.com"
+    ],
+    "official_domains": [
+      "openai.com",
+      "anthropic.com",
+      "claude.com",
+      "blog.google",
+      "deepmind.google",
+      "research.google",
+      "cloud.google.com",
+      "nvidia.com",
+      "blogs.nvidia.com",
+      "developer.nvidia.com",
+      "blog.cloudflare.com",
+      "huggingface.co",
+      "github.blog",
+      "microsoft.com",
+      "blogs.microsoft.com",
+      "meta.com",
+      "about.fb.com",
+      "ai.meta.com",
+      "apple.com",
+      "machinelearning.apple.com",
+      "aws.amazon.com",
+      "aboutamazon.com",
+      "arxiv.org",
+      "nist.gov",
+      "nvd.nist.gov",
+      "cisa.gov",
+      "sec.gov"
+    ],
+    "blog_domains": [
+      "simonwillison.net",
+      "latent.space",
+      "stratechery.com",
+      "interconnects.ai",
+      "oneusefulthing.org",
+      "dwarkesh.com"
+    ],
+    "blacklist_domains": [
+      "kknews.cc",
+      "read01.com",
+      "ppfocus.com",
+      "buzzhand.com",
+      "qiqi.news",
+      "bomb01.com",
+      "toutiao.io",
+      "sohu.com",
+      "163.com",
+      "baidu.com",
+      "baijiahao.baidu.com"
+    ],
+    "blacklist_publisher_keywords": [
+      "內容農場",
+      "翻譯轉載"
+    ]
+  },
+  "fetch": {
+    "timeout_seconds": 20,
+    "max_items_per_feed": 40,
+    "max_age_hours": 96,
+    "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130 Safari/537.36 news-pipeline-prototype/0.2",
+    "retries": 2
+  },
+  "scoring": {
+    "weights": {
+      "relevance": 0.35,
+      "popularity": 0.2,
+      "recency": 0.2,
+      "cross_source": 0.1,
+      "layer": 0.05,
+      "reputation": 0.1
+    },
+    "layer_weight": {
+      "social": 0.8,
+      "media": 1,
+      "search": 0.9
+    },
+    "media_popularity_prior": 0.35,
+    "half_life_hours": 24,
+    "min_relevance": 0.2,
+    "dedupe_title_similarity": 0.72,
+    "hot_limit": 60
+  },
+  "write": {
+    "top_candidates": 12,
+    "duplicate_title_similarity": 0.62,
+    "max_source_chars": 6000,
+    "research_related": 4,
+    "llm_timeout_seconds": 300,
+    "max_attempts": 3
+  },
+  "qa": {
+    "min_body_chars": 800,
+    "min_cjk_chars": 800,
+    "max_body_chars": 12000,
+    "min_h2": 3,
+    "min_hr": 2,
+    "closing_sections": [
+      "為什麼這件事重要",
+      "數據解讀與質疑",
+      "觀點總結"
+    ],
+    "require_editor_note": true,
+    "min_title_chars": 6,
+    "max_title_chars": 80,
+    "max_description_chars": 200,
+    "min_source_chars": 200,
+    "copied_cjk_chars": 30,
+    "copied_cjk_warn_chars": 20,
+    "copied_english_words": 10,
+    "min_quote_chars": 10,
+    "max_quote_chars": 60,
+    "max_quote_ratio": 0.1,
+    "first_person_terms": [
+      "我們",
+      "咱們",
+      "筆者",
+      "本人",
+      "我"
+    ],
+    "first_person_allow": [
+      "我國",
+      "自我",
+      "忘我",
+      "敵我",
+      "你我"
+    ],
+    "required_fields": [
+      "title",
+      "description",
+      "pubDate",
+      "slug",
+      "lang",
+      "sources",
+      "sourceUrl",
+      "cover",
+      "generatedBy",
+      "mock"
+    ]
+  },
+  "publish": {
+    "stale_draft_window_hours": 48,
+    "backup_dir": "var/staging-backup"
+  },
+  "paths": {
+    "site_dir": "site",
+    "site_content_dir": "site/src/content/posts",
+    "site_covers_dir": "site/public/covers",
+    "bare_repo": "var/remote.git",
+    "sqlite": "var/articles.sqlite"
+  }
+}

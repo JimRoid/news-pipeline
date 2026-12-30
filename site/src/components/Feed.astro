@@ -1,0 +1,63 @@
+---
+import NewsCard from './NewsCard.astro';
+import type { Post } from '../lib/posts';
+interface Props { posts: Post[]; heading: string; sub?: string }
+const { posts, heading, sub } = Astro.props;
+---
+<section class="feed">
+  <div class="feed-head">
+    <div>
+      <h1>{heading}</h1>
+      {sub && <p class="sub">{sub}</p>}
+    </div>
+    <label class="sort">
+      <span class="sr-only">排序</span>
+      <select id="sort-select" aria-label="排序方式">
+        <option value="latest" selected>📅 最新</option>
+        <option value="heat">🔥 熱度</option>
+      </select>
+    </label>
+  </div>
+  {posts.length === 0 && <p class="empty">目前還沒有文章。執行 <code>./pipeline.sh run</code> 產生一篇。</p>}
+  <div class="list" id="news-list">
+    {posts.map((p) => <NewsCard post={p} />)}
+  </div>
+</section>
+<script is:inline>
+  (() => {
+    const sel = document.getElementById('sort-select');
+    const list = document.getElementById('news-list');
+    if (!sel || !list) return;
+    const cards = Array.from(list.children);
+    const apply = (mode) => {
+      const sorted = cards.slice().sort((a, b) => {
+        if (mode === 'heat') {
+          const d = Number(b.dataset.heat) - Number(a.dataset.heat);
+          if (d !== 0) return d;
+        }
+        return Number(b.dataset.date) - Number(a.dataset.date);
+      });
+      sorted.forEach((c) => list.appendChild(c));
+    };
+    let saved = 'latest';
+    try {
+      const q = new URLSearchParams(location.search).get('sort');
+      saved = q || localStorage.getItem('feed-sort') || 'latest';
+    } catch (e) {}
+    if (saved === 'heat') { sel.value = 'heat'; apply('heat'); }
+    sel.addEventListener('change', () => {
+      apply(sel.value);
+      try { localStorage.setItem('feed-sort', sel.value); } catch (e) {}
+    });
+  })();
+</script>
+<style>
+  .feed-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; margin-bottom: 14px; }
+  h1 { margin: 0; font-size: 1.45rem; letter-spacing: 0.02em; }
+  .sub { margin: 2px 0 0; color: var(--muted); font-size: 0.88rem; }
+  select { background: var(--card); color: var(--fg); border: 1px solid var(--line-strong); border-radius: 8px; padding: 5px 10px; font: inherit; font-size: 0.88rem; }
+  select:focus { outline: 2px solid var(--accent); }
+  .list { display: flex; flex-direction: column; gap: 10px; }
+  .empty { color: var(--muted); }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+</style>

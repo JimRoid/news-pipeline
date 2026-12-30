@@ -1,0 +1,24 @@
+---
+// 舊網址 /posts/[slug]/ → 轉到標準網址 /p/[slug]/
+import { allPosts } from '../../lib/posts';
+
+export async function getStaticPaths() {
+  const posts = await allPosts();
+  return posts.map((post) => ({ params: { slug: post.data.slug } }));
+}
+const { slug } = Astro.params;
+const target = '/p/' + slug + '/';
+---
+<!doctype html>
+<html lang="zh-Hant-TW">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="refresh" content={'0; url=' + target} />
+    <link rel="canonical" href={target} />
+    <meta name="robots" content="noindex" />
+    <title>轉址中…</title>
+  </head>
+  <body>
+    <p>這篇文章已移到 <a href={target}>{target}</a>。</p>
+  </body>
+</html>
